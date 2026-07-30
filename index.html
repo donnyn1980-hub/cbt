@@ -206,9 +206,6 @@
 
     function render() {
         const s = qs[cur];
-        // Menggabungkan Stimulus (s.st) dan Butir Soal (s.q) dalam kartu, menghapus tampilan terpisah
-        let teksGabungan = s.st ? `${s.st}<br><br>${s.q}` : s.q;
-        
         let h = `<div class="card">`;
         if(s.img && s.img !== "-") {
             let imgUrl = s.img;
@@ -219,21 +216,25 @@
             h += `<img src="${imgUrl}" class="img-soal" onerror="this.src='https://placehold.co/800x400?text=Gambar+Drive+Error'">`;
         }
         
-        // Tampilkan Stimulus dan Soal sebagai teks pengantar di kartu
-        h += `<div style="font-size:20px; line-height:1.6; margin-bottom:25px;"><b>Soal ${cur+1}:</b><br>${teksGabungan}</div>`;
-        
         if(s.tp === 'Kategori') {
-            // Memecah teks gabungan ke dalam tabel berdasarkan tanda koma (,) sesuai instruksi
-            const baris = teksGabungan.split(',');
+            // Tampilkan stimulus dan/atau pertanyaan sebagai pengantar di atas tabel
+            let teksPengantar = s.st ? `${s.st}<br><br>${s.q}` : s.q;
+            h += `<div style="font-size:20px; line-height:1.6; margin-bottom:25px;"><b>Soal ${cur+1}:</b><br>${teksPengantar}</div>`;
+            
+            // Memecah teks kolom butir_soal ke dalam tabel berdasarkan tanda titik koma (;)
+            const baris = s.q.split(';');
             h += `<table><tr><th>Kasus</th><th>${s.kat[0]}</th><th>${s.kat[1]}</th></tr>`;
             baris.forEach((txt, i) => {
                 let curAnsArr = ans[s.id] ? ans[s.id].split(',') : new Array(baris.length).fill("");
-                h += `<tr><td style="text-align:left;">${txt.trim()}</td>
+                h += `<tr><td style="text-align:left;">${i+1}. ${txt.trim()}</td>
                 <td><input type="radio" name="k_${s.id}_${i}" value="A" ${curAnsArr[i]=='A'?'checked':''} onchange="saveKat(${s.id},${i},'A',${baris.length})"></td>
                 <td><input type="radio" name="k_${s.id}_${i}" value="B" ${curAnsArr[i]=='B'?'checked':''} onchange="saveKat(${s.id},${i},'B',${baris.length})"></td></tr>`;
             });
             h += `</table>`;
         } else {
+            let teksGabungan = s.st ? `${s.st}<br><br>${s.q}` : s.q;
+            h += `<div style="font-size:20px; line-height:1.6; margin-bottom:25px;"><b>Soal ${cur+1}:</b><br>${teksGabungan}</div>`;
+            
             const typ = s.tp === 'MCMA' ? 'checkbox' : 'radio';
             const curVal = (ans[s.id] || "").split(',');
             s.opt.forEach(o => {
@@ -271,8 +272,7 @@
             let cls = 'box', statusDone = false;
             if(ans[s.id]) {
                 if(s.tp === 'Kategori') { 
-                    const teksGabungan = s.st ? `${s.st}<br><br>${s.q}` : s.q;
-                    if(ans[s.id].split(',').filter(x => x !== "").length === teksGabungan.split(',').length) statusDone = true; 
+                    if(ans[s.id].split(',').filter(x => x !== "").length === s.q.split(';').length) statusDone = true; 
                 } 
                 else { statusDone = true; }
             }
