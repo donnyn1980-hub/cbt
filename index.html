@@ -19,6 +19,10 @@
             --border: #dadce0;
             --text: #3c4043;
             --text-dark: #202124;
+            --kat-header: #6d533f;
+            --kat-accent: #7a5c43;
+            --kat-surface: #fbf8f5;
+            --kat-border: #efe7df;
         }
 
         /* Gaya dasar halaman dan proteksi seleksi teks */
@@ -202,11 +206,11 @@
             box-sizing: border-box;
         }
 
-        /* Tabel pilihan jawaban & tabel kategori */
+        /* Tabel pilihan jawaban standar (Sederhana & MCMA) */
         .table-wrap {
             width: 100%;
             overflow-x: auto;
-            border-radius: 8px;
+            border-radius: 10px;
             box-shadow: 0 0 0 1px var(--border);
             background: var(--surface);
         }
@@ -268,16 +272,141 @@
             font-size: 16px;
         }
 
-        .kat-col-choice {
-            width: 120px;
-            text-align: center;
-        }
-
         .soal-table input[type="radio"],
         .soal-table input[type="checkbox"] {
             transform: scale(1.35);
             cursor: pointer;
             accent-color: var(--primary);
+        }
+
+        /* Tabel soal tipe Kategori bergaya gambar acuan */
+        .kat-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 14px;
+            background: var(--kat-surface);
+            box-shadow: 0 1px 4px rgba(109, 83, 63, 0.12);
+        }
+
+        table.kat-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 540px;
+            background: var(--kat-surface);
+        }
+
+        table.kat-table thead th {
+            background: var(--kat-header);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 16px;
+            line-height: 1.35;
+            padding: 18px 20px;
+            border: none;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        table.kat-table thead th:first-child {
+            text-align: center;
+            border-top-left-radius: 14px;
+        }
+
+        table.kat-table thead th:last-child {
+            border-top-right-radius: 14px;
+        }
+
+        table.kat-table thead th.kat-col-head {
+            width: 175px;
+        }
+
+        table.kat-table tbody tr.kat-row {
+            background: var(--kat-surface);
+            transition: background 0.2s ease;
+        }
+
+        table.kat-table tbody tr.kat-row:hover {
+            background: #f5efe8;
+        }
+
+        table.kat-table tbody tr.kat-row:not(:last-child) td {
+            border-bottom: 1px solid var(--kat-border);
+        }
+
+        table.kat-table tbody td {
+            border-left: none;
+            border-right: none;
+            border-top: none;
+            padding: 18px 20px;
+            vertical-align: middle;
+        }
+
+        table.kat-table tbody td.kat-stmt-cell {
+            text-align: left;
+            font-size: 16px;
+            line-height: 1.5;
+            color: #2f2a26;
+            font-weight: 400;
+        }
+
+        table.kat-table tbody td.kat-choice-cell {
+            width: 175px;
+            text-align: center;
+        }
+
+        .kat-option-label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 999px;
+            transition: background 0.2s ease, color 0.2s ease;
+            user-select: none;
+        }
+
+        .kat-option-label:hover {
+            background: rgba(122, 92, 67, 0.08);
+        }
+
+        .kat-option-label input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .kat-circle {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid var(--kat-accent);
+            background: transparent;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+            flex-shrink: 0;
+        }
+
+        .kat-option-label input[type="radio"]:checked + .kat-circle {
+            border-color: var(--kat-header);
+            background: var(--kat-header);
+            box-shadow: inset 0 0 0 4px var(--kat-surface);
+        }
+
+        .kat-check {
+            color: #b7a99c;
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+
+        .kat-option-label input[type="radio"]:checked ~ .kat-check {
+            color: var(--kat-header);
+            transform: scale(1.12);
         }
 
         /* Animasi peringatan kecurangan */
@@ -543,14 +672,14 @@
             {
                 id: 2,
                 tp: "Kategori",
-                st: "Dinamika perubahan sosial memunculkan beragam fenomena yang dapat diklasifikasikan berdasarkan arah, skala, atau tingkat keterencanaannya.",
-                q: "Pembangunan jalan tol baru yang memicu pertumbuhan pusat ekonomi baru di sekitar pintu keluarnya; Penurunan kualitas lingkungan sungai akibat pembuangan limbah industri tanpa pengolahan; Pergantian aturan seragam sekolah pada awal tahun ajaran baru",
+                st: "Setiap kelompok sosial memiliki kriteria keanggotaan dan fungsi psikologis yang berbeda bagi perilaku individu di dalamnya. Sosiologi membedakan antara kelompok di mana seseorang tercatat secara resmi dengan kelompok luar yang justru dijadikan standar atau panutan dalam bertindak.",
+                q: "Tentukanlah kategori kelompok sosial yang tepat untuk setiap kasus berikut ini!",
                 opt: [
-                    "Pembangunan jalan tol baru yang memicu pertumbuhan pusat ekonomi baru di sekitar pintu keluarnya",
-                    "Penurunan kualitas lingkungan sungai akibat pembuangan limbah industri tanpa pengolahan",
-                    "Pergantian aturan seragam sekolah pada awal tahun ajaran baru"
+                    "Seorang mahasiswa tercatat secara resmi sebagai pengurus Badan Eksekutif Mahasiswa (BEM) di kampusnya.",
+                    "Seorang remaja meniru gaya berpakaian dan cara bicara atlet idola dunia meski bukan bagian dari tim tersebut.",
+                    "Seorang dokter terdaftar memiliki kartu anggota resmi Ikatan Dokter Indonesia (IDI)."
                 ],
-                kat: ["Progres / Dikehendaki", "Regres / Tidak Dikehendaki"],
+                kat: ["Membership Group", "Reference Group"],
                 key: "A,B,A",
                 bobot: 4,
                 img: "-"
@@ -620,7 +749,6 @@
 
             let opt = [];
             if (tp === "Kategori") {
-                // Untuk tipe Kategori, pernyataan diambil dari opt/items/pernyataan atau dipecah dari q jika belum berupa array
                 if (Array.isArray(raw.opt) && raw.opt.length > 0 && typeof raw.opt[0] === "string") {
                     opt = raw.opt.map(x => x.trim()).filter(Boolean);
                 } else if (Array.isArray(raw.items) && raw.items.length > 0) {
@@ -636,7 +764,6 @@
                     }
                 }
             } else {
-                // Untuk tipe Sederhana dan MCMA, opsi diambil dari raw.opt atau kolom opsi_a..opsi_e (bukan dari butir_soal)
                 const letters = ["A", "B", "C", "D", "E"];
                 if (Array.isArray(raw.opt) && raw.opt.length > 0) {
                     opt = raw.opt.map((o, idx) => {
@@ -890,18 +1017,30 @@
                 const kat1 = (s.kat && s.kat[0]) ? s.kat[0] : 'Kategori 1';
                 const kat2 = (s.kat && s.kat[1]) ? s.kat[1] : 'Kategori 2';
 
-                h += `<div class="table-wrap"><table class="soal-table">`;
-                h += `<thead><tr><th class="col-left">Pernyataan / Kasus</th><th class="kat-col-choice">${kat1}</th><th class="kat-col-choice">${kat2}</th></tr></thead><tbody>`;
+                h += `<div class="kat-table-wrap"><table class="kat-table">`;
+                h += `<thead><tr><th>Pernyataan</th><th class="kat-col-head">${kat1}</th><th class="kat-col-head">${kat2}</th></tr></thead><tbody>`;
 
                 baris.forEach((txt, i) => {
                     let curAnsArr = ans[s.id] ? ans[s.id].split(',') : new Array(baris.length).fill("");
                     if (curAnsArr.length !== baris.length) {
                         curAnsArr = new Array(baris.length).fill("");
                     }
-                    h += `<tr>
-                        <td class="text-cell">${txt}</td>
-                        <td class="kat-col-choice"><input type="radio" name="k_${s.id}_${i}" value="A" ${curAnsArr[i] === 'A' ? 'checked' : ''} onchange="saveKat(${s.id},${i},'A',${baris.length})"></td>
-                        <td class="kat-col-choice"><input type="radio" name="k_${s.id}_${i}" value="B" ${curAnsArr[i] === 'B' ? 'checked' : ''} onchange="saveKat(${s.id},${i},'B',${baris.length})"></td>
+                    h += `<tr class="kat-row">
+                        <td class="kat-stmt-cell">${txt}</td>
+                        <td class="kat-choice-cell">
+                            <label class="kat-option-label" title="${kat1}">
+                                <input type="radio" name="k_${s.id}_${i}" value="A" ${curAnsArr[i] === 'A' ? 'checked' : ''} onchange="saveKat(${s.id},${i},'A',${baris.length})">
+                                <span class="kat-circle"></span>
+                                <span class="kat-check">✓</span>
+                            </label>
+                        </td>
+                        <td class="kat-choice-cell">
+                            <label class="kat-option-label" title="${kat2}">
+                                <input type="radio" name="k_${s.id}_${i}" value="B" ${curAnsArr[i] === 'B' ? 'checked' : ''} onchange="saveKat(${s.id},${i},'B',${baris.length})">
+                                <span class="kat-circle"></span>
+                                <span class="kat-check">✓</span>
+                            </label>
+                        </td>
                     </tr>`;
                 });
 
