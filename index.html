@@ -205,12 +205,37 @@
     }
 
     function getBarisKategori(s) {
+        // 1. Cek jika opsi_a, opsi_b, opsi_c tersedia langsung pada objek soal
+        const directOpsi = [s.opsi_a, s.opsi_b, s.opsi_c]
+            .map(v => (v !== undefined && v !== null) ? String(v).trim() : '')
+            .filter(v => v !== '' && v !== '-');
+        if (directOpsi.length > 0) return directOpsi;
+
+        // 2. Cek jika dikirim melalui array s.opt (diurutkan A, B, C agar tidak teracak)
         if (Array.isArray(s.opt) && s.opt.length > 0) {
-            return s.opt.map(o => (typeof o === 'object' ? o.text : o)).filter(x => x && x !== '-');
+            const urut = [...s.opt].sort((a, b) => {
+                const oa = (a && a.orig) ? String(a.orig) : '';
+                const ob = (b && b.orig) ? String(b.orig) : '';
+                return oa.localeCompare(ob);
+            });
+            const teksOpt = urut
+                .map(o => (typeof o === 'object' && o !== null ? o.text : o))
+                .map(v => (v !== undefined && v !== null) ? String(v).trim() : '')
+                .filter(v => v !== '' && v !== '-')
+                .slice(0, 3);
+            if (teksOpt.length > 0) return teksOpt;
         }
-        const opsiKolom = [s.opsi_a, s.opsi_b, s.opsi_c].filter(x => x && x !== '-');
-        if (opsiKolom.length > 0) return opsiKolom;
-        return s.q ? s.q.split(';').map(x => x.trim()).filter(x => x !== '') : [];
+
+        // 3. Cek jika dikirim melalui properti s.pernyataan atau s.opsi
+        const altArr = Array.isArray(s.pernyataan) ? s.pernyataan : (Array.isArray(s.opsi) ? s.opsi : []);
+        if (altArr.length > 0) {
+            return altArr
+                .map(v => (v !== undefined && v !== null) ? String(v).trim() : '')
+                .filter(v => v !== '' && v !== '-')
+                .slice(0, 3);
+        }
+
+        return [];
     }
 
     function render() {
@@ -226,19 +251,21 @@
         }
         
         if(s.tp === 'Kategori') {
-            let teksGabungan = s.st ? `${s.st}<br><br>${s.q}` : s.q;
+            const stText = s.st || s.stimulus || '';
+            const qText = s.q || s.butir_soal || '';
+            let teksGabungan = stText ? `${stText}<br><br>${qText}` : qText;
             h += `<div style="font-size:20px; line-height:1.6; margin-bottom:25px;"><b>Soal ${cur+1}:</b><br>${teksGabungan}</div>`;
             
             const baris = getBarisKategori(s);
-            const kat1 = s.kat ? s.kat[0] : (s.nama_kategori_1 || 'Kategori 1');
-            const kat2 = s.kat ? s.kat[1] : (s.nama_kategori_2 || 'Kategori 2');
+            const kat1 = (Array.isArray(s.kat) && s.kat[0]) ? s.kat[0] : (s.nama_kategori_1 || 'Kategori 1');
+            const kat2 = (Array.isArray(s.kat) && s.kat[1]) ? s.kat[1] : (s.nama_kategori_2 || 'Kategori 2');
             
             h += `<table><tr><th>Pernyataan</th><th>${kat1}</th><th>${kat2}</th></tr>`;
             baris.forEach((txt, i) => {
                 let curAnsArr = ans[s.id] ? ans[s.id].split(',') : new Array(baris.length).fill("");
                 h += `<tr><td style="text-align:left;">${txt}</td>
-                <td><input type="radio" name="k_${s.id}_${i}" value="A" ${curAnsArr[i]=='A'?'checked':''} onchange="saveKat(${s.id},${i},'A',${baris.length})" style="transform:scale(1.4); cursor:pointer;"></td>
-                <td><input type="radio" name="k_${s.id}_${i}" value="B" ${curAnsArr[i]=='B'?'checked':''} onchange="saveKat(${s.id},${i},'B',${baris.length})" style="transform:scale(1.4); cursor:pointer;"></td></tr>`;
+                <td><input type="radio" name="k_${s.id}_${i}" value="A" ${curAnsArr[i]=='A'?'checked':''} onchange="saveKat(${s.id},${i},'A',${baris.length})"></td>
+                <td><input type="radio" name="k_${s.id}_${i}" value="B" ${curAnsArr[i]=='B'?'checked':''} onchange="saveKat(${s.id},${i},'B',${baris.length})"></td></tr>`;
             });
             h += `</table>`;
         } else {
@@ -282,7 +309,7 @@
             if(ans[s.id]) {
                 if(s.tp === 'Kategori') { 
                     const baris = getBarisKategori(s);
-                    if(ans[s.id].split(',').filter(x => x !== "").length === baris.length) statusDone = true; 
+                    if(baris.length > 0 && ans[s.id].split(',').filter(x => x !== "").length === baris.length) statusDone = true; 
                 } 
                 else { statusDone = true; }
             }
