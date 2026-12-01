@@ -354,6 +354,14 @@
             text-align: center;
         }
 
+        /* Susunan sel option button + centang pada kolom jawaban A / B */
+        .kat-btn-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
         .kat-option-label {
             display: inline-flex;
             align-items: center;
@@ -735,33 +743,49 @@
             const st = (raw.st !== undefined ? raw.st : (raw.stimulus !== undefined ? raw.stimulus : "")).toString().trim();
             const q = (raw.q !== undefined ? raw.q : (raw.butir_soal !== undefined ? raw.butir_soal : (raw.teks !== undefined ? raw.teks : ""))).toString().trim();
 
+            // Ekstraksi nama_kategori_1 & nama_kategori_2 serta alias kat / kategori
             let kat = [];
-            if (Array.isArray(raw.kat)) {
-                kat = raw.kat;
+            if (raw.nama_kategori_1 !== undefined || raw.nama_kategori_2 !== undefined) {
+                kat = [
+                    (raw.nama_kategori_1 || "").toString().trim() || "Kategori 1",
+                    (raw.nama_kategori_2 || "").toString().trim() || "Kategori 2"
+                ];
+            } else if (Array.isArray(raw.kat)) {
+                kat = raw.kat.map(k => String(k || "").trim());
             } else if (Array.isArray(raw.kategori)) {
-                kat = raw.kategori;
-            } else if (raw.nama_kategori_1 || raw.nama_kategori_2) {
-                kat = [raw.nama_kategori_1 || "Kategori 1", raw.nama_kategori_2 || "Kategori 2"];
+                kat = raw.kategori.map(k => String(k || "").trim());
             }
-            if (tp === "Kategori" && kat.length < 2) {
-                kat = [kat[0] || "Kategori 1", kat[1] || "Kategori 2"];
+            if (tp === "Kategori") {
+                kat = [
+                    (kat[0] && kat[0] !== "") ? kat[0] : "Kategori 1",
+                    (kat[1] && kat[1] !== "") ? kat[1] : "Kategori 2"
+                ];
             }
 
             let opt = [];
             if (tp === "Kategori") {
-                if (Array.isArray(raw.opt) && raw.opt.length > 0 && typeof raw.opt[0] === "string") {
-                    opt = raw.opt.map(x => x.trim()).filter(Boolean);
-                } else if (Array.isArray(raw.items) && raw.items.length > 0) {
-                    opt = raw.items.map(x => String(x).trim()).filter(Boolean);
+                // Prioritaskan urutan pernyataan dari opsi_a, opsi_b, opsi_c (bank soal) lalu alias opt/pernyataan/items/s.q
+                const hasExplicitOpsiABC = ["opsi_a", "opsi_b", "opsi_c"].some(
+                    col => raw[col] !== undefined && raw[col] !== null && String(raw[col]).trim() !== ""
+                );
+
+                if (hasExplicitOpsiABC) {
+                    opt = ["opsi_a", "opsi_b", "opsi_c"]
+                        .map(col => (raw[col] !== undefined && raw[col] !== null) ? String(raw[col]).trim() : "")
+                        .filter(Boolean);
+                } else if (Array.isArray(raw.opt) && raw.opt.length > 0) {
+                    opt = raw.opt.map(x => {
+                        if (typeof x === "object" && x !== null) {
+                            return String(x.text !== undefined ? x.text : (x.teks || "")).trim();
+                        }
+                        return String(x).trim();
+                    }).filter(Boolean);
                 } else if (Array.isArray(raw.pernyataan) && raw.pernyataan.length > 0) {
                     opt = raw.pernyataan.map(x => String(x).trim()).filter(Boolean);
-                } else {
-                    const fromCols = [raw.opsi_a, raw.opsi_b, raw.opsi_c].filter(v => v && String(v).trim() !== "");
-                    if (fromCols.length > 0) {
-                        opt = fromCols.map(v => String(v).trim());
-                    } else if (q) {
-                        opt = q.split(/;|\n/).map(x => x.trim()).filter(Boolean);
-                    }
+                } else if (Array.isArray(raw.items) && raw.items.length > 0) {
+                    opt = raw.items.map(x => String(x).trim()).filter(Boolean);
+                } else if (q) {
+                    opt = q.split(/;|\n/).map(x => x.trim()).filter(Boolean);
                 }
             } else {
                 const letters = ["A", "B", "C", "D", "E"];
@@ -1001,18 +1025,16 @@
             // Nomor soal serta teks dari kolom stimulus (s.st) dan butir_soal (s.q)
             h += `<div style="font-size:14px; font-weight:700; color:var(--primary); margin-bottom:10px; text-transform:uppercase; letter-spacing:0.5px;">Soal ${cur + 1} dari ${qs.length} • Tipe: ${s.tp}</div>`;
 
-            if (s.st) {
-                h += `<div class="stimulus-box">${s.st}</div>`;
-            }
-            if (s.q) {
-                h += `<div class="butir-box">${s.q}</div>`;
-            }
+            // Area atas menampilkan <stimulus>, diikuti <butir_soal> di bawahnya sesuai struktur gambar acuan
+            h += `<div class="stimulus-box">${s.st || '<span style="color:var(--secondary); font-style:italic;">-</span>'}</div>`;
+            h += `<div class="butir-box">${s.q || ''}</div>`;
 
             if (s.tp === 'Kategori') {
-                // Daftar pernyataan/kasus untuk soal tipe Kategori
-                const baris = Array.isArray(s.opt) && s.opt.length > 0
+                // Baris pernyataan bersumber dari <opsi_a>, <opsi_b>, <opsi_c> (atau alias opt/pernyataan/items/s.q)
+                const rawPernyataan = Array.isArray(s.opt) && s.opt.length > 0
                     ? s.opt
-                    : (s.q ? s.q.split(';').map(x => x.trim()).filter(x => x !== '') : []);
+                    : (s.q ? s.q.split(/;|\n/).map(x => x.trim()).filter(x => x !== '') : []);
+                const baris = rawPernyataan.slice(0, 3);
 
                 const kat1 = (s.kat && s.kat[0]) ? s.kat[0] : 'Kategori 1';
                 const kat2 = (s.kat && s.kat[1]) ? s.kat[1] : 'Kategori 2';
@@ -1028,18 +1050,22 @@
                     h += `<tr class="kat-row">
                         <td class="kat-stmt-cell">${txt}</td>
                         <td class="kat-choice-cell">
-                            <label class="kat-option-label" title="${kat1}">
-                                <input type="radio" name="k_${s.id}_${i}" value="A" ${curAnsArr[i] === 'A' ? 'checked' : ''} onchange="saveKat(${s.id},${i},'A',${baris.length})">
-                                <span class="kat-circle"></span>
-                                <span class="kat-check">✓</span>
-                            </label>
+                            <span class="kat-btn-wrap">
+                                <label class="kat-option-label" title="${kat1} (Jawaban A)">
+                                    <input type="radio" name="k_${s.id}_${i}" value="A" ${curAnsArr[i] === 'A' ? 'checked' : ''} onchange="saveKat(${s.id},${i},'A',${baris.length})">
+                                    <span class="kat-circle"></span>
+                                    <span class="kat-check">✓</span>
+                                </label>
+                            </span>
                         </td>
                         <td class="kat-choice-cell">
-                            <label class="kat-option-label" title="${kat2}">
-                                <input type="radio" name="k_${s.id}_${i}" value="B" ${curAnsArr[i] === 'B' ? 'checked' : ''} onchange="saveKat(${s.id},${i},'B',${baris.length})">
-                                <span class="kat-circle"></span>
-                                <span class="kat-check">✓</span>
-                            </label>
+                            <span class="kat-btn-wrap">
+                                <label class="kat-option-label" title="${kat2} (Jawaban B)">
+                                    <input type="radio" name="k_${s.id}_${i}" value="B" ${curAnsArr[i] === 'B' ? 'checked' : ''} onchange="saveKat(${s.id},${i},'B',${baris.length})">
+                                    <span class="kat-circle"></span>
+                                    <span class="kat-check">✓</span>
+                                </label>
+                            </span>
                         </td>
                     </tr>`;
                 });
@@ -1124,9 +1150,10 @@
                 let cls = 'box', statusDone = false;
                 if (ans[s.id]) {
                     if (s.tp === 'Kategori') {
-                        const baris = Array.isArray(s.opt) && s.opt.length > 0
+                        const rawPernyataan = Array.isArray(s.opt) && s.opt.length > 0
                             ? s.opt
-                            : (s.q ? s.q.split(';').map(x => x.trim()).filter(x => x !== '') : []);
+                            : (s.q ? s.q.split(/;|\n/).map(x => x.trim()).filter(x => x !== '') : []);
+                        const baris = rawPernyataan.slice(0, 3);
                         if (ans[s.id].split(',').filter(x => x !== "").length === baris.length && baris.length > 0) {
                             statusDone = true;
                         }
